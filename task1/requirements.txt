@@ -1,0 +1,6 @@
+# Install a CUDA-enabled torch + matching torchvision first.
+transformers==5.27.1
+modelscope==1.40.3
+requests>=2.32
+numpy>=2
+Pillow>=11
