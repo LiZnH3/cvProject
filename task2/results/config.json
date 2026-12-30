@@ -1,0 +1,18 @@
+{
+  "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "parameters": {
+    "model": "qwen3.8-flash",
+    "enable_thinking": false,
+    "temperature": 0,
+    "max_tokens": 64
+  },
+  "prompt": "Count the visible instances of the category \"{label}\" in this image. Count each instance once. Return only a non-negative integer.",
+  "input_sha256": "611884c214afe42e659c53bc959879a2ca3a1e55b0bf1c81cef8f4eb3ae0a4c9",
+  "cost": "Estimated CNY using official prices for the final attempt, not actual billed amount",
+  "token_rates_cny_per_million": {
+    "input": 0.8,
+    "cache_hit": 0.1,
+    "output": 2.7
+  },
+  "status": "Only status ok is scored. Each successful prediction is frozen."
+}
