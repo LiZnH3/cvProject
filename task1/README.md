@@ -1,6 +1,22 @@
 # Task 1 · SAM 3 在 FSC-147 上的文本提示计数
 
-在 `task1` 目录用 PowerShell 运行。本机 `.venv` 复用 `cv` 环境中的 GPU PyTorch。已有数据和权重时直接执行以下命令。
+在 `task1` 目录用 PowerShell 运行。本机 `.venv` 复用 `cv` 环境中的 GPU PyTorch。
+
+## 与 Task 2 共用的数据划分（正式对比）
+
+保留同级 `../Task2_all/` 中的清单和图片，以及本地 `data/FSC147/` 官方点标注和类别文件。使用原始英文 label，按 SHA-256 校验原图。模型只接收图片和类别。GT 由官方点数计算，未读取 VLM 预测作为模型输入。
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py task1.py dev40
+& $py task1.py dev30
+& $py task1.py test200
+& $py verify_shared.py
+```
+
+在 dev40 上按 MAE 选阈值。dev30 是其中 30 张的子集，复用 dev40 推理和阈值，不能与 dev40 相加。test200 仅评估固定阈值。输出在 `runs/1008/task2_all/`，`summary.csv` 汇总固定阈值成绩。每个子目录的 `fixed.csv` 包含逐图 GT 和误差，`*_predictions.csv` 与队友的表格同格式，`density.csv` 按 7–20、21–50、51–100、101–200 分组。默认各保存前 5 张可视化，附加 `--vis -1` 可从缓存生成全部图片。
+
+## 旧版随机抽样实验（独立保留）
 
 ```powershell
 $py = '.\.venv\Scripts\python.exe'
@@ -52,4 +68,3 @@ with np.load(file) as data:
     keep = data['scores'] > 0.5
     masks = np.unpackbits(data['masks'][keep], axis=-1, count=width)
 ```
-

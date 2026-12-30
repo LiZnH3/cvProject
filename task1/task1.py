@@ -156,7 +156,7 @@ def plot_sweep(summary, best, path):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('split', choices=['dev', 'test', 'single'])
+    p.add_argument('split', choices=['dev', 'test', 'single', 'dev30', 'dev40', 'test200'])
     p.add_argument('--image', type=Path)
     p.add_argument('--prompt')
     p.add_argument('--size', type=int, default=1008, choices=[1008, 840, 560])
@@ -167,8 +167,15 @@ def main():
     if args.limit is not None and args.limit < 1:
         p.error('limit must be positive')
     base = args.out / str(args.size)
+    shared = args.split in ('dev30', 'dev40', 'test200')
+    if shared:
+        from shared_data import PACK, BINS, load_shared
+        manifests = load_shared()
+        base = base / 'task2_all'
     single = args.split == 'single'
-    if single:
+    if shared:
+        samples = manifests[args.split][:args.limit]
+    elif single:
         if not args.image or not args.prompt:
             p.error('single requires --image and --prompt')
         samples = [dict(image=str(args.image), prompt=args.prompt, gt=None)]
@@ -177,6 +184,12 @@ def main():
     dest = base / (args.split + (f'_{args.limit}' if args.limit else ''))
     dest.mkdir(parents=True, exist_ok=True)
     thresholds = GRID
+    if args.split in ('test200', 'dev30'):
+        choice = read(base / 'dev40/selected.json')
+        if choice['dev'] != manifests['dev40']:
+            p.error('Shared dev40 changed. Run dev40 again.')
+        if args.split == 'test200':
+            thresholds = [choice['threshold']]
     if args.split == 'test':
         choice = read(base / 'dev/selected.json')
         if choice['dev'] != read(ROOT / 'dev.json'):
@@ -189,6 +202,8 @@ def main():
     records = []
     for i, sample in enumerate(samples, 1):
         path = Path(sample['image']) if single else ROOT / IMAGES / sample['image']
+        if shared:
+            path = PACK / 'images' / sample['image']
         key = hashlib.sha256(path.read_bytes()+sample['prompt'].encode()).hexdigest()
         file = cache / f'{key}.npz'
         if not file.exists():
@@ -210,18 +225,23 @@ def main():
     if not single:
         summary = [dict(threshold=t, **metrics(group)) for t, group in rows.items()]
         table(dest/'metrics.csv', summary)
-        best = choose(summary)
-        if args.split == 'dev':
+        best = choice['threshold'] if args.split == 'dev30' else choose(summary)
+        if args.split in ('dev', 'dev40', 'dev30'):
             plot_sweep(summary, best, dest/'thresholds.png')
         print(json.dumps(next(r for r in summary if r['threshold']==best), indent=2))
-        if args.split == 'dev' and not args.limit:
+        if args.split in ('dev', 'dev40') and not args.limit:
             (dest/'selected.json').write_text(json.dumps(dict(threshold=best, dev=samples)), encoding='utf8')
         groups = []
-        for low, high in [(0, 9), (10, 99), (100, 200), (201, float('inf'))]:
+        for low, high in (BINS if shared else [(0, 9), (10, 99), (100, 200), (201, float('inf'))]):
             group = [r for r in rows[best] if low <= r['gt'] <= high]
             if group:
                 groups.append(dict(range=f'{low}-{high}', threshold=best, **metrics(group)))
         table(dest/'density.csv', groups)
+        if shared:
+            table(dest/'fixed.csv', rows[best])
+            table(dest/f'{args.split}_predictions.csv', [
+                dict(id=r['id'], pred=r['pred'], latency_ms=round(r['seconds']*1000, 3),
+                     input_tokens='', output_tokens='', cost='', status='ok') for r in rows[best]])
     for i, (path, file) in enumerate(records):
         if args.vis >= 0 and i >= args.vis:
             break
