@@ -1,0 +1,12 @@
+# Local FSC-147 cache and experiment logs
+/data/
+/results/task2/
+
+# Python and local settings
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+.DS_Store
