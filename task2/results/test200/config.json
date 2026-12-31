@@ -1,0 +1,39 @@
+{
+  "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "parameters": {
+    "model": "qwen3.8-flash",
+    "enable_thinking": false,
+    "temperature": 0,
+    "max_tokens": 64
+  },
+  "prompt": "Count the visible instances of the category \"{label}\" in this image. Count each instance once. Return only a non-negative integer.",
+  "input_sha256": "df3bd68c36305e6e3ca0cad938ef2a2aaa224f5096b14ff88075ed482d3b00ab",
+  "cost": "Estimated CNY at Dev30 reference rates. Predictions CSV includes the successful request only. summary.json all_usage includes retries. Actual billing may differ.",
+  "token_rates_cny_per_million": {
+    "input": 0.8,
+    "cache_hit": 0.1,
+    "output": 2.7
+  },
+  "status": "Only status ok is scored. Each successful prediction is frozen.",
+  "split": "test200",
+  "manifest": "Task2_all/test200.csv",
+  "retry_policy": {
+    "selection": "First complete non-negative integer with finish_reason=stop, ignoring surrounding whitespace.",
+    "unchanged_retries_for_invalid_output": 2,
+    "final_format_retry_system_prompt": "Reply with the count in digits only. Do not include any explanation, steps, formatting or punctuation.",
+    "requests_by_round": [
+      200,
+      29,
+      22,
+      13
+    ],
+    "valid_responses_by_round": [
+      171,
+      7,
+      9,
+      13
+    ]
+  },
+  "annotation": "FSC-147 annotation_FSC147_384.json, count = len(points) for each image ID",
+  "annotation_sha256": "6a1d0f43d12274219a5307cb35b24c85fb275a34b3d5acf5b67f2066f9e0bfe1"
+}
